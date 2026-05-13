@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Il tuo momento — benessere quotidiano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF7F2;
+    --warm-white: #FEF9F4;
+    --terracotta: #C4714A;
+    --terracotta-light: #E8A882;
+    --terracotta-pale: #F5DDD0;
+    --sage: #8FA68E;
+    --sage-light: #C8D9C7;
+    --brown: #6B4E3D;
+    --brown-light: #A07860;
+    --text: #3D2B1F;
+    --text-muted: #8B6E5F;
+    --border: rgba(107,78,61,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background-color: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1.5rem 4rem;
+    background-image:
+      radial-gradient(ellipse 600px 400px at 10% 20%, rgba(196,113,74,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 500px 500px at 90% 80%, rgba(143,166,142,0.08) 0%, transparent 70%);
+  }
+
+  /* decorative dots */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: radial-gradient(circle, rgba(107,78,61,0.06) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 600px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    padding-top: 2rem;
+  }
+
+  .logo-icon {
+    width: 52px;
+    height: 52px;
+    background: var(--terracotta-pale);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    font-size: 22px;
+  }
+
+  h1 {
+    font-family: 'Lora', serif;
+    font-size: 2rem;
+    font-weight: 400;
+    color: var(--brown);
+    letter-spacing: -0.01em;
+    margin-bottom: 0.35rem;
+  }
+
+  .subtitle {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    font-weight: 300;
+    letter-spacing: 0.04em;
+  }
+
+  .date-badge {
+    display: inline-block;
+    margin-top: 1rem;
+    background: var(--terracotta-pale);
+    color: var(--terracotta);
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 0.35rem 0.9rem;
+    border-radius: 20px;
+    letter-spacing: 0.03em;
+  }
+
+  /* Card principale */
+  .card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2.5rem 2.2rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--terracotta-light), var(--sage-light));
+    border-radius: 20px 20px 0 0;
+  }
+
+  .card-label {
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-label::before {
+    content: '';
+    display: inline-block;
+    width: 18px;
+    height: 1px;
+    background: var(--terracotta-light);
+  }
+
+  /* Stato loading */
+  #suggestion-text {
+    font-family: 'Lora', serif;
+    font-size: 1.125rem;
+    line-height: 1.85;
+    color: var(--text);
+    min-height: 100px;
+  }
+
+  .loading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .skeleton {
+    height: 14px;
+    background: linear-gradient(90deg, var(--terracotta-pale) 25%, rgba(245,221,208,0.4) 50%, var(--terracotta-pale) 75%);
+    background-size: 200% 100%;
+    border-radius: 4px;
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .skeleton:nth-child(1) { width: 100%; }
+  .skeleton:nth-child(2) { width: 92%; }
+  .skeleton:nth-child(3) { width: 97%; }
+  .skeleton:nth-child(4) { width: 85%; }
+  .skeleton:nth-child(5) { width: 70%; }
+
+  /* Quote decorativa */
+  .quote-mark {
+    font-family: 'Lora', serif;
+    font-size: 5rem;
+    line-height: 0.5;
+    color: var(--terracotta-pale);
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  /* Footer card con bottone refresh */
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .category-tag {
+    font-size: 0.75rem;
+    background: var(--sage-light);
+    color: var(--sage);
+    color: #4A6E49;
+    padding: 0.3rem 0.8rem;
+    border-radius: 12px;
+    font-weight: 500;
+  }
+
+  .btn-refresh {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    padding: 0.4rem 1rem;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s;
+  }
+
+  .btn-refresh:hover {
+    background: var(--terracotta-pale);
+    border-color: var(--terracotta-light);
+    color: var(--terracotta);
+  }
+
+  /* Sezione impostazioni API key */
+  .settings-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .settings-title {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .chevron {
+    transition: transform 0.25s;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  .chevron.open { transform: rotate(180deg); }
+
+  .settings-body {
+    display: none;
+    margin-top: 1.25rem;
+  }
+
+  .settings-body.open { display: block; }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+  }
+
+  label {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+
+  input[type="password"], input[type="text"] {
+    width: 100%;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.875rem;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus {
+    border-color: var(--terracotta-light);
+  }
+
+  .btn-save {
+    background: var(--terracotta);
+    color: #fff;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 0.6rem 1.4rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .btn-save:hover { background: var(--brown); }
+
+  .key-status {
+    font-size: 0.78rem;
+    margin-top: 0.6rem;
+    color: var(--sage);
+    color: #4A6E49;
+  }
+
+  /* Errore */
+  .error-msg {
+    background: #FEF0EC;
+    border: 1px solid rgba(196,113,74,0.25);
+    border-radius: 10px;
+    padding: 0.9rem 1.1rem;
+    font-size: 0.85rem;
+    color: var(--terracotta);
+    margin-top: 0.5rem;
+    display: none;
+  }
+
+  /* Info piccola in fondo */
+  .footer-info {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    opacity: 0.7;
+    margin-top: 1rem;
+    line-height: 1.7;
+  }
+
+  .footer-info a {
+    color: var(--terracotta);
+    text-decoration: none;
+  }
+
+  /* Animazione entrata testo */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in {
+    animation: fadeUp 0.5s ease forwards;
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <div class="logo-icon">🌿</div>
+    <h1>Il tuo momento</h1>
+    <p class="subtitle">un pensiero al giorno per il benessere mentale</p>
+    <span class="date-badge" id="date-display"></span>
+  </header>
+
+  <!-- Card principale suggerimento -->
+  <div class="card">
+    <div class="card-label">suggerimento del giorno</div>
+    <span class="quote-mark">"</span>
+    <div id="suggestion-text">
+      <div class="loading">
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <span class="category-tag" id="category-tag">benessere</span>
+      <button class="btn-refresh" onclick="fetchNewSuggestion(true)">
+        ↻ altro suggerimento
+      </button>
+    </div>
+  </div>
+
+  <div class="error-msg" id="error-msg"></div>
+
+  <!-- Settings API key -->
+  <div class="settings-card">
+    <div class="settings-header" onclick="toggleSettings()">
+      <span class="settings-title">
+        🔑 API Key Google Gemini
+      </span>
+      <span class="chevron" id="chevron">▼</span>
+    </div>
+    <div class="settings-body" id="settings-body">
+      <div class="input-group" style="margin-top: 0.5rem;">
+        <label>La tua Google Gemini API Key</label>
+        <input type="password" id="api-key-input" placeholder="AIza..." />
+      </div>
+      <button class="btn-save" onclick="saveKey()">Salva</button>
+      <div class="key-status" id="key-status"></div>
+      <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.75rem; line-height:1.6;">
+        La chiave è salvata solo nel tuo browser (localStorage).<br>
+        Non viene mai inviata a server esterni se non a Google.
+      </p>
+    </div>
+  </div>
+
+  <p class="footer-info">
+    Il suggerimento cambia ogni giorno automaticamente.<br>
+    Premi "altro suggerimento" per una variazione diversa.
+  </p>
+
+</div>
+
+<script>
+  const CATEGORIES = [
+    'mindfulness', 'relazioni', 'autocura', 'emozioni',
+    'sonno', 'routine', 'gratitudine', 'confini sani', 'resilienza', 'movimento'
+  ];
+
+  function getTodayString() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function getItalianDate() {
+    return new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function getDailyCategory(seed) {
+    const idx = seed.split('').reduce((a, c) => a + c.charCodeAt(0), 0) % CATEGORIES.length;
+    return CATEGORIES[idx];
+  }
+
+  function getCacheKey(seed) {
+    return `suggestion_${seed}`;
+  }
+
+  async function fetchNewSuggestion(force = false) {
+    const apiKey = localStorage.getItem('perplexity_api_key');
+    const today = getTodayString();
+    const category = getDailyCategory(today);
+
+    if (!force) {
+      const cached = localStorage.getItem(getCacheKey(today));
+      if (cached) {
+        renderSuggestion(cached, category);
+        return;
+      }
+    }
+
+    if (!apiKey) {
+      showError('Inserisci la tua Google Gemini API Key nelle impostazioni qui sotto per visualizzare il suggerimento del giorno.');
+      showLoading(false);
+      document.getElementById('settings-body').classList.add('open');
+      document.getElementById('chevron').classList.add('open');
+      return;
+    }
+
+    showLoading(true);
+    hideError();
+
+    const prompt = `Sei un esperto di benessere e salute mentale. Oggi, ${getItalianDate()}, scrivi UN SOLO suggerimento pratico e gentile sulla salute mentale, focalizzato sul tema: "${category}". Scrivi in italiano, con tono caldo e accessibile, come se parlassi a un amico. Il suggerimento deve essere di 2-4 frasi, concreto e applicabile subito. Non usare elenchi puntati. Non iniziare con "Suggerimento:" o simili intestazioni. Inizia direttamente con il contenuto.`;
+
+    try {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { maxOutputTokens: 300, temperature: 0.75 }
+          })
+        }
+      );
+
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({}));
+        throw new Error(err.error?.message || `Errore ${response.status}`);
+      }
+
+      const data = await response.json();
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (!text) throw new Error('Risposta vuota dall\'API');
+
+      if (!force) {
+        localStorage.setItem(getCacheKey(today), text);
+      }
+
+      renderSuggestion(text, category);
+
+    } catch (err) {
+      showLoading(false);
+      showError(`Impossibile caricare il suggerimento: ${err.message}`);
+    }
+  }
+
+  function renderSuggestion(text, category) {
+    const el = document.getElementById('suggestion-text');
+    el.innerHTML = `<p class="fade-in">${text}</p>`;
+    document.getElementById('category-tag').textContent = category;
+  }
+
+  function showLoading(show) {
+    const el = document.getElementById('suggestion-text');
+    if (show) {
+      el.innerHTML = `<div class="loading">
+        <div class="skeleton"></div><div class="skeleton"></div>
+        <div class="skeleton"></div><div class="skeleton"></div>
+        <div class="skeleton"></div>
+      </div>`;
+    }
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('error-msg');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function hideError() {
+    document.getElementById('error-msg').style.display = 'none';
+  }
+
+  function saveKey() {
+    const key = document.getElementById('api-key-input').value.trim();
+    if (!key) return;
+    localStorage.setItem('perplexity_api_key', key);
+    document.getElementById('key-status').textContent = '✓ Chiave salvata!';
+    document.getElementById('api-key-input').value = '';
+    setTimeout(() => {
+      document.getElementById('key-status').textContent = '';
+      fetchNewSuggestion(false);
+    }, 800);
+  }
+
+  function toggleSettings() {
+    const body = document.getElementById('settings-body');
+    const chev = document.getElementById('chevron');
+    body.classList.toggle('open');
+    chev.classList.toggle('open');
+  }
+
+  // Init
+  document.getElementById('date-display').textContent = getItalianDate();
+
+  // mostra key salvata (parzialmente)
+  const savedKey = localStorage.getItem('perplexity_api_key');
+  if (savedKey) {
+    document.getElementById('key-status').textContent = `✓ Key salvata (${savedKey.slice(0,8)}…)`;
+  }
+
+  fetchNewSuggestion(false);
+</script>
+</body>
+</html>
